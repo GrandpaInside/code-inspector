@@ -1,0 +1,36 @@
+
+name: Quality CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Install development dependencies
+        run: python -m pip install -r requirements-dev.txt
+
+      - name: Check code style with Ruff
+        run: |
+          echo "[QUALITY] Checking Code Inspector style and imports."
+          python -m ruff check src/inspector.py tests/test_inspector.py
+
+      - name: Test Code Inspector behavior
+        run: |
+          echo "[QUALITY] Running Code Inspector behavior tests."
+          python -m pytest tests/test_inspector.py -v

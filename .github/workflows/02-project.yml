@@ -1,0 +1,36 @@
+
+name: Project CI
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Run Code Inspector
+        run: |
+          python -m src.inspector . --output reports/report.md
+          test -s reports/report.md
+          echo "[PROJECT] Report successfully created."
+
+      - name: Upload analysis report
+        uses: actions/upload-artifact@v7
+        with:
+          name: code-inspector-report
+          path: reports/report.md
+          if-no-files-found: error
+          retention-days: 7
